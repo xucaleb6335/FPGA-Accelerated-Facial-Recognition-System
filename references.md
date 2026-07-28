@@ -14,3 +14,17 @@
 
 5. S. Tan and Y. Guo, "FPGA Accelerated Face Detection using Haar Cascade and CNN," ECE 5760 Final Project, Cornell University, Spring 2026.
    [Project Page](https://people.ece.cornell.edu/land/courses/ece5760/FinalProjects/s2026/smt259_yg298/smt259_yg298/smt259_yg298/index.html)
+
+## Verification
+
+The UVM testbench under `sim/uvm/` adapts its component structure and phase/factory
+boilerplate from the conventional, publicly documented UVM testbench template:
+
+6. ChipVerify, "UVM Tutorial."
+   [Link](https://www.chipverify.com/uvm/uvm-tutorial)
+
+7. Accellera, "Universal Verification Methodology (UVM) 1.2 User's Guide" and Class Reference / base class library.
+   [Link](https://www.accellera.org/downloads/standard/uvm)
+
+8. Siemens EDA, "Verification Academy -- UVM Cookbook."
+   [Link](https://verificationacademy.com/cookbook/uvm)

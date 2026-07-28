@@ -15,11 +15,13 @@ module IntegralImageM10K #(
     output logic [II_DBITS-1:0] rdata
 );
 
-reg [II_DBITS-1:0] mem [DEPTH-1:0]; // ramstyle: M10K
+// ramstyle pins Quartus block-RAM inference (no_rw_check drops the
+// read-during-write bypass logic this design never needs). Ignored by iverilog.
+logic [II_DBITS-1:0] mem [DEPTH-1:0] /* synthesis ramstyle = "no_rw_check, M10K" */;
 
 always_ff @(posedge clk) begin
-    if(wen) mem[waddr] <= wdata;
-    else rdata <= mem[raddr];
+    if (wen) mem[waddr] <= wdata;
+    else     rdata      <= mem[raddr];
 end
 
 endmodule

@@ -6,7 +6,7 @@
 `ifndef WEAK_CLASSIFIER_COMB_V
 `define WEAK_CLASSIFIER_COMB_V
 
-`include "../haar_feat_pkg.sv"
+
 
 module WeakClassifierComb
     import haar_feat_pkg::*;

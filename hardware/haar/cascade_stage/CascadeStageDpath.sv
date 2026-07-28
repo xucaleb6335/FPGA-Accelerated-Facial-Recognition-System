@@ -2,10 +2,6 @@
 `ifndef CASCADE_STAGE_DPATH_SV
 `define CASCADE_STAGE_DPATH_SV
 
-`include "../haar_feat_pkg.sv"
-`include "../primitives/PipelineReg.sv"
-`include "../primitives/RectangleCombSum.sv"
-`include "WeakClassifierComb.sv"
 
 module CascadeStageDpath
     import haar_feat_pkg::*;
@@ -54,12 +50,10 @@ typedef struct packed {
 
 payload_t in_params, rs_params, cmp_params;
 
-assign in_params = '{
-                    kind: kind,
-                    thresh: thresh,
-                    pol: pol,
-                    alpha: alpha
-                    };
+assign in_params.kind   = feature_kind_e'(kind);
+assign in_params.thresh = thresh;
+assign in_params.pol    = pol;
+assign in_params.alpha  = alpha;
 
 
 ////////////////////////////////////////////
@@ -248,8 +242,8 @@ PipelineReg # (
  logic signed [31:0] alpha_adjacent;
 
  //Sign extender
-assign alpha_adjacent = a_wc_predict ? 32'(a_alpha) : -32'(a_alpha);
 
+assign alpha_adjacent = a_wc_predict ? 32'(a_alpha) : -1*32'(a_alpha);
 always_ff @ (posedge clk) begin
     if(rst || ctrl_clear) alpha_accumulate <= '0;
     else if(ctrl_accum_val) alpha_accumulate <= alpha_accumulate + alpha_adjacent;

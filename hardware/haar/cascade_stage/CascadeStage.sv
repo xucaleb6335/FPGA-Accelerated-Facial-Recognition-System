@@ -1,8 +1,7 @@
 `ifndef CASCADE_STAGE_V
 `define CASCADE_STAGE_V
 
-`include "CascadeStageCtrl.sv"
-`include "CascadeStageDpath.sv"
+
 
 module CascadeStage #(
     parameter WIN_LEN = 24,

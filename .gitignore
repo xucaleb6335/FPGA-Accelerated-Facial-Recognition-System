@@ -44,6 +44,26 @@ data/cropped/
 # Editor backup files
 *~
 .*.un~
+*.bak
+*.swp
+.*.swp
+.vscode/
+
+# More Quartus / Questa generated files (not sources)
+quartus/*.done
+quartus/*.cdf
+quartus/*.sld
+quartus/*.jditmp
+quartus/*.mpf
+quartus/*.cr.mti
+quartus/c5_pin_model_dump.txt
+
+# Superseded IP-catalog PLL: the design uses the altpll wrapper in
+# hardware/system/vga_pll.sv, and this generated IP collides with it.
+quartus/vga_pll.*
+quartus/vga_pll/
+quartus/vga_pll_sim/
+quartus/vga_pll_sim.f
 
 # Personal Claude settings
 .claude/settings.local.json

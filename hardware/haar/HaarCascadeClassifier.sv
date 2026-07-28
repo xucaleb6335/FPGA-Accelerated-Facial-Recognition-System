@@ -10,9 +10,6 @@
 `ifndef HAAR_CASCADE_CLASSIFIER_SV
 `define HAAR_CASCADE_CLASSIFIER_SV
 
-`include "integral_image/IntegralImageFSM.sv"
-`include "integral_image/IntegralImage.sv"
-`include "cascade_stage/CascadeStage.sv"
 
 module HaarCascadeClassifier #(
     parameter WIN_LEN  = 24,

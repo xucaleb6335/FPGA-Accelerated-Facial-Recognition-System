@@ -1,7 +1,6 @@
 `ifndef INTEGRAL_IMAGE_FSM_SV
 `define INTEGRAL_IMAGE_FSM_SV
 
-`include "integral_image_pkg.sv"
 
 module IntegralImageFSM
     import integral_image_pkg::*;
@@ -22,8 +21,8 @@ end
 
 always_comb begin
     unique case (state)
-        IDLE:    next_state = init_en   ? LOAD : IDLE;
-        LOAD:    next_state = load_done ? IDLE : LOAD;
+        IDLE:    if (init_en)   next_state = LOAD; else next_state = IDLE;
+        LOAD:    if (load_done) next_state = IDLE; else next_state = LOAD;
         default: next_state = IDLE;
     endcase
 end

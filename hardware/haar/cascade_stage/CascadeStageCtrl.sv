@@ -1,7 +1,6 @@
 `ifndef CASCADE_STAGE_CTRL
 `define CASCADE_STAGE_CTRL
 
-`include "../primitives/PipelineReg.sv"
 
 module CascadeStageCtrl # (
     parameter WIN_LEN = 24

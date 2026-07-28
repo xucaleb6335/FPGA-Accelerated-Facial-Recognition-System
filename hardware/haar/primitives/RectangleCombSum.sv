@@ -1,7 +1,6 @@
 `ifndef RECTANGLE_SUM_COMB_SV
 `define RECTANGLE_SUM_COMB_SV
 
-`include "../haar_feat_pkg.sv"
 
 /*
 * In order to compute the values for each pixel in the integral image, we use the following equation
