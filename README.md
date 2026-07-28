@@ -30,8 +30,8 @@ design. Every pixel path is hardware.
     5. Close the issue without submitting — the upload persists
 
   Alternative (GIF, always animates in the README but larger file):
-    Save a short GIF to docs/media/demo.gif and use:
-      ![Live face detection demo](docs/media/demo.gif)
+    Save a short GIF to media/demo.gif and use:
+      ![Live face detection demo](media/demo.gif)
 -->
 
 > **[ paste demo video URL here ]**
@@ -129,7 +129,6 @@ quartus/              DE1_SoC_Camera_Test.sv (board top), .qsf pin assignments, 
 sim/unit/             self-checking SystemVerilog testbenches
 sim/vectors/          generated golden vectors + weak_classifiers.hex (the weight ROM)
 software/python/      cascade parser, ROM exporter, reference model, vector generators
-docs/                 DESIGN.md (architecture + decisions), BUILD_AND_SIM.md, PORTFOLIO.md
 scripts/              sim.ps1 (Icarus), wave.ps1 / qsim.ps1 (Questa), run_uvm.ps1
 ```
 
@@ -217,8 +216,11 @@ records (166 bits each) rather than a compact "feature kind" encoding. This cost
 the ROM but keeps a one-to-one correspondence with the OpenCV XML, which is what makes bit-exact
 verification against the Python model possible.
 
-A fuller account of the architecture, the iterations, and the approaches that were tried and
-abandoned is in [`docs/DESIGN.md`](docs/DESIGN.md) and [`docs/PORTFOLIO.md`](docs/PORTFOLIO.md).
+A third decision was to keep the video path conservative. An early VGA implementation synthesised
+the 25 MHz pixel clock by toggling a register off the 50 MHz board clock instead of using a PLL. It
+simulated correctly and failed on hardware — the monitor never achieved a stable lock, and the
+picture rolled. The working design drives the entire display path from a true PLL clock, which is
+the one place where "correct in simulation" and "correct in silicon" diverged sharply.
 
 ---
 
