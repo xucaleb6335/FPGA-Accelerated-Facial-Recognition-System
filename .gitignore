@@ -65,8 +65,9 @@ quartus/vga_pll/
 quartus/vga_pll_sim/
 quartus/vga_pll_sim.f
 
-# Personal Claude settings
-.claude/settings.local.json
+# Local editor / tool settings
+.claude/
+.idea/
 
-# Internal design notes / working docs (kept locally, not published)
+# Personal working notes (kept locally)
 docs/
