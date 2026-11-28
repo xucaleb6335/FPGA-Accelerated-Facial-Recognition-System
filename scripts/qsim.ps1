@@ -50,11 +50,14 @@ $Inc = @("sim/vectors", "hardware/haar/integral_image", "hardware/haar/detector"
 # Per-TB root sources -- mirror scripts\sim.ps1 ($Sources). The `include chain
 # pulls in sub-modules, so list only the root RTL + sim helpers. `scanner`
 # pre-compiles the REDUCED rom package first so its guard wins (small, fast).
-# (The CNN TODO-stub testbenches from sim.ps1 are omitted -- they aren't real tests.)
 $Sources = [ordered]@{
     relu_sat      = @("hardware/cnn/primitives/relu_sat.sv")
     max_pool      = @("hardware/cnn/primitives/max_pool.sv")
+    signed_mult3  = @("hardware/cnn/primitives/signed_mult3.sv")
+    adder_tree    = @("hardware/cnn/primitives/adder_tree.sv")
+    window        = @("hardware/cnn/primitives/window.sv")
     rect_sum_comb = @("hardware/haar/primitives/rect_sum_comb.sv")
+    intg_img      = @()
     weak_eval     = @("hardware/haar/detector/WeakClassifierEval.sv")
     detector      = @("hardware/haar/detector/HaarDetectorCore.sv", "sim/unit/FrameMemModel.sv")
     detector_bram = @("hardware/haar/detector/HaarDetectorCore.sv", "hardware/system/FrameBuffer64.sv")

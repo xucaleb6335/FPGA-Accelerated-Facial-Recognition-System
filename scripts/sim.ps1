@@ -46,6 +46,7 @@ $Sources = [ordered]@{
     adder_tree    = @{ Src = @("hardware/cnn/primitives/adder_tree.sv") }
     window        = @{ Src = @("hardware/cnn/primitives/window.sv") }
     rect_sum_comb = @{ Src = @("hardware/haar/primitives/rect_sum_comb.sv") }
+    intg_img      = @{ Src = @() }   # tb `includes IntegralImage.sv itself
     weak_eval     = @{ Src = @("hardware/haar/detector/WeakClassifierEval.sv") }
     detector      = @{ Src = @("hardware/haar/detector/HaarDetectorCore.sv",
                                "sim/unit/FrameMemModel.sv") }

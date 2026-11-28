@@ -1,69 +1,87 @@
 #!/usr/bin/env bash
-# Run iverilog unit simulations from Git Bash or MSYS2 shell.
-# Usage:
-#   ./scripts/sim.sh                   # all testbenches
-#   ./scripts/sim.sh relu_sat          # one testbench
+# Run the Icarus Verilog unit tests. Same test list as scripts/sim.ps1.
+#
+#   ./scripts/sim.sh                  # every testbench
+#   ./scripts/sim.sh detector window  # just these
+#
+# Needs iverilog/vvp on PATH (apt install iverilog, brew install icarus-verilog,
+# or pacman -S mingw-w64-x86_64-iverilog under MSYS2). Set IVERILOG / VVP to
+# override. A test fails if it doesn't compile, exits non-zero, or prints FAIL.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/sim/out"
-mkdir -p "$OUT"
+IVERILOG="${IVERILOG:-iverilog}"
+VVP="${VVP:-vvp}"
 
-IVERILOG="/mingw64/bin/iverilog"
-VVP="/mingw64/bin/vvp"
-
-if [[ ! -x "$IVERILOG" ]]; then
-    echo "iverilog not found at $IVERILOG"
-    echo "Install: pacman -S mingw-w64-x86_64-iverilog"
+if ! command -v "$IVERILOG" >/dev/null 2>&1; then
+    echo "iverilog not found (tried '$IVERILOG'). Install Icarus Verilog 12 or set IVERILOG."
     exit 1
 fi
 
-declare -A SRCS
-SRCS[relu_sat]="hardware/cnn/primitives/relu_sat.sv"
-SRCS[max_pool]="hardware/cnn/primitives/max_pool.sv"
-SRCS[signed_mult3]="hardware/cnn/primitives/signed_mult3.sv"
-SRCS[adder_tree]="hardware/cnn/primitives/adder_tree.sv"
-SRCS[window]="hardware/cnn/primitives/window.sv"
-SRCS[rect_sum_comb]="hardware/haar/primitives/RectangleCombSum.sv"
-SRCS[intg_img]="hardware/haar/integral_image/IntegralImage.sv hardware/haar/primitives/RectangleCombSum.sv"
+# Search path for `include. The detector RTL pulls its submodules in this way,
+# so each test only lists its top-level sources below.
+INC=(-I sim/vectors -I hardware/haar/integral_image -I hardware/haar/detector)
 
-ALL=(relu_sat max_pool signed_mult3 adder_tree window rect_sum_comb intg_img)
+declare -A SRCS=(
+    [relu_sat]="hardware/cnn/primitives/relu_sat.sv"
+    [max_pool]="hardware/cnn/primitives/max_pool.sv"
+    [signed_mult3]="hardware/cnn/primitives/signed_mult3.sv"
+    [adder_tree]="hardware/cnn/primitives/adder_tree.sv"
+    [window]="hardware/cnn/primitives/window.sv"
+    [rect_sum_comb]="hardware/haar/primitives/rect_sum_comb.sv"
+    [intg_img]=""
+    [weak_eval]="hardware/haar/detector/WeakClassifierEval.sv"
+    [detector]="hardware/haar/detector/HaarDetectorCore.sv sim/unit/FrameMemModel.sv"
+    [detector_bram]="hardware/haar/detector/HaarDetectorCore.sv hardware/system/FrameBuffer64.sv"
+    # The reduced 5-stage ROM package is compiled first so its include guard
+    # wins over the full 25-stage one. Keeps the scanner test short.
+    [scanner]="sim/vectors/reduced/haar_cascade_rom_pkg.sv hardware/haar/detector/FaceScanner.sv sim/unit/FrameMemModel.sv"
+)
+ORDER=(relu_sat max_pool signed_mult3 adder_tree window rect_sum_comb
+       intg_img weak_eval detector detector_bram scanner)
 
-PASS=0; FAIL=0
+PASS=0
+FAILED=()
 
 run_one() {
     local name=$1
-    echo ""
-    echo "--- $name ---"
+    local tb="sim/unit/tb_${name}.sv"
+    local bin="$OUT/tb_${name}.vvp"
+    local log="$OUT/tb_${name}.log"
 
-    if [[ -z "${SRCS[$name]+x}" ]]; then
-        echo "  SKIP: no source mapping for '$name'"
-        ((FAIL++)); return
-    fi
-
-    local tb="$ROOT/sim/unit/tb_${name}.sv"
-    local vvp_out="$OUT/tb_${name}.vvp"
-
-    if [[ ! -f "$tb" ]]; then
-        echo "  SKIP: testbench not found: $tb"
-        ((FAIL++)); return
+    printf '%-14s ' "$name"
+    if [[ -z "${SRCS[$name]+x}" || ! -f "$tb" ]]; then
+        echo "unknown test"
+        FAILED+=("$name"); return
     fi
 
     # shellcheck disable=SC2086
-    "$IVERILOG" -g2012 -Wall -Wno-timescale \
-        -o "$vvp_out" \
-        ${SRCS[$name]} "$tb" || { echo "  COMPILE FAIL"; ((FAIL++)); return; }
+    if ! "$IVERILOG" -g2012 -Wall -Wno-timescale "${INC[@]}" -s "tb_${name}" \
+            -o "$bin" ${SRCS[$name]} "$tb" >"$log" 2>&1; then
+        echo "COMPILE FAIL (see $log)"
+        FAILED+=("$name"); return
+    fi
 
-    "$VVP" "$vvp_out" || { echo "  SIM FAIL"; ((FAIL++)); return; }
-    ((PASS++))
+    if "$VVP" -n "$bin" >>"$log" 2>&1 && ! grep -q 'FAIL' "$log"; then
+        echo "pass"
+        PASS=$((PASS + 1))
+    else
+        echo "FAIL (see $log)"
+        grep -m 5 'FAIL' "$log" | sed 's/^/    /'
+        FAILED+=("$name")
+    fi
 }
 
+cd "$ROOT" || exit 1
+mkdir -p "$OUT"
+
 if [[ $# -gt 0 ]]; then
-    run_one "$1"
+    for n in "$@"; do run_one "$n"; done
 else
-    for n in "${ALL[@]}"; do run_one "$n"; done
+    for n in "${ORDER[@]}"; do run_one "$n"; done
 fi
 
-echo ""
-echo "Results: $PASS passed, $FAIL failed"
-[[ $FAIL -eq 0 ]]
+echo
+echo "$PASS passed, ${#FAILED[@]} failed${FAILED[*]:+ (${FAILED[*]})}"
+[[ ${#FAILED[@]} -eq 0 ]]

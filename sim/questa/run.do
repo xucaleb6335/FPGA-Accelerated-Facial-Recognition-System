@@ -30,6 +30,10 @@ array set SRC {
     rect_sum_comb {hardware/haar/primitives/rect_sum_comb.sv}
     relu_sat      {hardware/cnn/primitives/relu_sat.sv}
     max_pool      {hardware/cnn/primitives/max_pool.sv}
+    signed_mult3  {hardware/cnn/primitives/signed_mult3.sv}
+    adder_tree    {hardware/cnn/primitives/adder_tree.sv}
+    window        {hardware/cnn/primitives/window.sv}
+    intg_img      {}
 }
 
 if {![info exists SRC($TB)]} {

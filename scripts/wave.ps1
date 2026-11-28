@@ -49,6 +49,8 @@ $Map = [ordered]@{
     detector_bram = @("hardware/haar/detector/HaarDetectorCore.sv", "hardware/system/FrameBuffer64.sv")
     scanner       = @("hardware/haar/detector/FaceScanner.sv",      "sim/unit/FrameMemModel.sv")
     rect_sum_comb = @("hardware/haar/primitives/rect_sum_comb.sv")
+    intg_img      = @()
+    window        = @("hardware/cnn/primitives/window.sv")
 }
 
 if (-not $Map.Contains($TB)) {
