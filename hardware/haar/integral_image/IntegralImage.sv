@@ -7,9 +7,9 @@
 // The completed II(R,C) values are also written into an M10K bank so the
 // cascade can random-access any rectangle corner afterwards.
 //
-// Read interface: NUM_PORTS packed ports (unpacked-array ports propagate
-// silently-wrong under Icarus 12, see .claude/rules/sv-style). Four ports read
-// a rectangle's four corners in one shot.
+// Read interface: NUM_PORTS packed ports. (Unpacked-array ports elaborate but
+// give wrong values under Icarus 12, so everything crossing a port is packed.)
+// Four ports read a rectangle's four corners in one shot.
 `ifndef INTEGRAL_IMAGE_SV
 `define INTEGRAL_IMAGE_SV
 
