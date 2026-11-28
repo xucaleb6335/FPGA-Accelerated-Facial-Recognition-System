@@ -1,10 +1,10 @@
-// Three signed multipliers sharing one DSP block (Cyclone V 18×18 or 27×27).
-// Synthesis hint: pack as a*b + c*d + e*f within the DSP chain.
-// Simulation: three independent multiplies — functionally equivalent.
-// TODO Week 1: implement the DSP-chain encoding for synthesis efficiency.
+// Three independent signed multipliers for one row of a 3x3 conv kernel.
+// With IN_W = 9 each product fits a Cyclone V DSP block in 9x9 mode (three of
+// them per block), so Quartus packs this into a single DSP. Output is the full
+// product width by default; set OUT_W smaller only if you know the range.
 module signed_mult3 #(
     parameter int IN_W  = 9,
-    parameter int OUT_W = 18    // 2 * IN_W
+    parameter int OUT_W = 2 * IN_W
 ) (
     input  logic signed [IN_W-1:0]  a0, b0,
     input  logic signed [IN_W-1:0]  a1, b1,
